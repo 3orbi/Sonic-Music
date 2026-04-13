@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect } from "react";
-import Navbar from "../components/Navbar";
 import MiniPlayer from "../components/MiniPlayer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,22 +27,22 @@ const initialContacts = [
 const initialMessages: Record<number, Message[]> = {
   1: [
     { id: 1, sender: "them", text: "Hey! I just finished mastering the new track. It sounds amazing 🎵", time: "10:24 AM" },
-    { id: 2, sender: "me-blue", text: "Can't wait to hear it! Is it ready for the vault?", time: "10:26 AM" },
+    { id: 2, sender: "me", text: "Can't wait to hear it! Is it ready for the vault?", time: "10:26 AM" },
     { id: 3, sender: "them", text: "Almost! Just need to do a final check on the low-end frequencies.", time: "10:28 AM" },
-    { id: 4, sender: "me-pink", text: "Perfect. Let's schedule the release for Friday then ✨", time: "10:30 AM" },
+    { id: 4, sender: "me", text: "Perfect. Let's schedule the release for Friday then ✨", time: "10:30 AM" },
     { id: 5, sender: "them", type: "file", fileName: "Track_Master_Final_v3.wav", fileSize: "48.2 MB", text: "Here's the file!", time: "10:32 AM" },
     { id: 6, sender: "them", text: "Sending the master file now!", time: "10:33 AM" },
   ],
   2: [
     { id: 1, sender: "them", text: "Let's collab on the next track", time: "Yesterday" },
-    { id: 2, sender: "me-blue", text: "I'm down! What vibe are you going for?", time: "Yesterday" },
+    { id: 2, sender: "me", text: "I'm down! What vibe are you going for?", time: "Yesterday" },
   ],
   3: [
     { id: 1, sender: "them", text: "The mix sounds incredible! 🔥", time: "3h ago" },
   ],
   4: [
     { id: 1, sender: "them", text: "Check out this new sample pack", time: "1d ago" },
-    { id: 2, sender: "me-blue", text: "Thanks! I'll check it out tonight", time: "1d ago" },
+    { id: 2, sender: "me", text: "Thanks! I'll check it out tonight", time: "1d ago" },
   ],
 };
 
@@ -83,7 +82,7 @@ const Messaging = () => {
     const time = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
     const newMsg: Message = {
       id: Date.now(),
-      sender: "me-blue",
+      sender: "me",
       text: messageInput.trim(),
       time,
     };
@@ -121,32 +120,30 @@ const Messaging = () => {
   };
 
   return (
-    <div className="bg-background min-h-screen pb-24">
-      <Navbar />
-
+    <div className="bg-[#FCF9F9] min-h-screen pb-24">
       <div className="max-w-[1280px] mx-auto px-8 pt-24 pb-8">
         <div className="flex gap-6 h-[calc(100vh-130px)]">
           {/* Left Panel - Contacts */}
-          <div className="w-[360px] flex-shrink-0 flex flex-col p-6 bg-surface-secondary rounded-4xl">
+          <div className="w-[360px] flex-shrink-0 flex flex-col p-6 bg-[#F6F3F3] rounded-[32px] border border-[#F0EDED]">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-base font-bold text-slate-sub">Messages</h2>
+              <h2 className="text-base font-bold text-[#545F73]">Messages</h2>
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-8 h-8 rounded-full hover:bg-rose-50"
+                className="w-8 h-8 rounded-full hover:bg-[#FDF2F2]"
                 onClick={() => alert("New conversation (demo)")}
               >
-                <Plus size={18} className="text-slate-sub" />
+                <Plus size={18} className="text-[#A43073]" />
               </Button>
             </div>
 
             <div className="relative mb-5">
-              <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-muted" />
+              <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A43073]" />
               <Input
                 placeholder="Search creators..."
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setSelectedContact(0); }}
-                className="pl-10 bg-surface-quaternary border-0 rounded-full h-11 text-sm placeholder:text-slate-placeholder focus-visible:ring-rose-500"
+                className="pl-10 bg-white border-0 rounded-full h-11 text-sm text-[#545F73] placeholder:text-[#7F7575] focus-visible:ring-[#A43073]"
               />
             </div>
 
@@ -155,50 +152,52 @@ const Messaging = () => {
                 {filteredContacts.map((contact, i) => (
                   <div
                     key={contact.id}
-                    className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-all hover:opacity-80 rounded-5xl ${
-                      selectedContact === i ? "bg-white" : ""
+                    className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-all rounded-3xl ${
+                      selectedContact === i
+                        ? "bg-white shadow-sm border border-[#FDF2F2]"
+                        : "hover:bg-white/60"
                     }`}
                     onClick={() => setSelectedContact(i)}
                   >
                     <div className="relative flex-shrink-0">
                       <Avatar className="w-12 h-12">
                         <AvatarImage src={contact.avatar} />
-                        <AvatarFallback className="bg-surface-tertiary text-slate-muted">{contact.name[0]}</AvatarFallback>
+                        <AvatarFallback className="bg-[#FDF2F2] text-[#A43073] font-bold">{contact.name[0]}</AvatarFallback>
                       </Avatar>
                       {contact.online && (
-                        <div className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-rose-500 border-2 border-white" />
+                        <div className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#A43073] border-2 border-white" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-semibold text-slate-heading">{contact.name}</span>
-                        <span className="text-[10px] text-slate-muted">{getLastTime(contact.id)}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-[#545F73] truncate">{contact.name}</span>
+                        <span className="text-[10px] text-[#7F7575] flex-shrink-0">{getLastTime(contact.id)}</span>
                       </div>
-                      <p className={`text-xs truncate ${selectedContact === i ? "text-rose-500" : "text-slate-muted"}`}>
+                      <p className={`text-xs truncate ${selectedContact === i ? "text-[#A43073] font-medium" : "text-[#7F7575]"}`}>
                         {getLastMessage(contact.id)}
                       </p>
                     </div>
                   </div>
                 ))}
                 {filteredContacts.length === 0 && (
-                  <p className="text-sm text-slate-muted text-center py-4">No contacts found</p>
+                  <p className="text-sm text-[#7F7575] text-center py-4">No contacts found</p>
                 )}
               </div>
             </ScrollArea>
           </div>
 
           {/* Right Panel - Chat */}
-          <div className="flex-1 flex flex-col bg-white rounded-4xl">
-            <div className="flex items-center justify-between px-8 py-5 border-b">
+          <div className="flex-1 flex flex-col bg-white rounded-[32px] border border-[#F0EDED] overflow-hidden">
+            <div className="flex items-center justify-between px-8 py-5 border-b border-[#F0EDED]">
               <div className="flex items-center gap-4">
-                <Avatar className="w-10 h-10">
+                <Avatar className="w-11 h-11">
                   <AvatarImage src={currentContact.avatar} />
-                  <AvatarFallback>{currentContact.name[0]}</AvatarFallback>
+                  <AvatarFallback className="bg-[#FDF2F2] text-[#A43073] font-bold">{currentContact.name[0]}</AvatarFallback>
                 </Avatar>
                 <div>
-                  <h3 className="text-base font-bold text-slate-sub">{currentContact.name}</h3>
-                  <Badge className="bg-transparent text-rose-500 hover:bg-transparent px-0 font-bold text-[10px] tracking-[1px] uppercase border-0">
-                    {currentContact.online ? "ACTIVE NOW" : "OFFLINE"}
+                  <h3 className="text-base font-bold text-[#545F73]">{currentContact.name}</h3>
+                  <Badge className="bg-transparent text-[#A43073] hover:bg-transparent px-0 font-bold text-[10px] tracking-[1.5px] uppercase border-0">
+                    {currentContact.online ? "● Active now" : "Offline"}
                   </Badge>
                 </div>
               </div>
@@ -206,69 +205,74 @@ const Messaging = () => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="w-9 h-9 rounded-full hover:bg-rose-50"
+                  className="w-9 h-9 rounded-full hover:bg-[#FDF2F2]"
                   onClick={() => alert("Video call with " + currentContact.name + " (demo)")}
                 >
-                  <Video size={18} className="text-slate-sub" />
+                  <Video size={18} className="text-[#A43073]" />
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="w-9 h-9 rounded-full hover:bg-rose-50"
+                  className="w-9 h-9 rounded-full hover:bg-[#FDF2F2]"
                   onClick={() => alert("Chat settings (demo)")}
                 >
-                  <Settings size={18} className="text-slate-sub" />
+                  <Settings size={18} className="text-[#A43073]" />
                 </Button>
               </div>
             </div>
 
-            <ScrollArea className="flex-1 px-8 py-6">
+            <ScrollArea className="flex-1 px-8 py-6 bg-[#FCF9F9]">
               <div className="flex flex-col gap-4">
                 <div className="flex justify-center my-4">
-                  <Badge className="bg-rose-50 hover:bg-rose-50 text-slate-muted font-bold text-[10px] tracking-[2px] uppercase border-0 px-4 py-1.5">
+                  <Badge className="bg-[#FDF2F2] hover:bg-[#FDF2F2] text-[#A43073] font-bold text-[10px] tracking-[2px] uppercase border-0 px-4 py-1.5">
                     TODAY
                   </Badge>
                 </div>
 
                 {currentMessages.map((msg) => {
-                  const isMe = msg.sender.startsWith("me");
-                  const isPink = msg.sender === "me-pink";
+                  const isMe = msg.sender === "me";
 
                   return (
                     <div key={msg.id} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
-                      <div className="max-w-[400px]">
+                      <div className="max-w-[420px]">
                         {msg.type === "file" ? (
-                          <div className="px-5 py-4" style={{ backgroundColor: "#F6F3F3", borderRadius: "32px 32px 32px 0px" }}>
+                          <div
+                            className="px-5 py-4 bg-white border border-[#F0EDED] shadow-sm"
+                            style={{ borderRadius: "28px 28px 28px 6px" }}
+                          >
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-rose-50">
-                                <FileText size={18} className="text-rose-500" />
+                              <div className="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 bg-[#FDF2F2]">
+                                <FileText size={18} className="text-[#A43073]" />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="text-xs font-semibold text-slate-heading">{msg.fileName}</p>
-                                <p className="text-[10px] text-slate-muted">{msg.fileSize}</p>
+                                <p className="text-xs font-bold text-[#545F73] truncate">{msg.fileName}</p>
+                                <p className="text-[10px] text-[#7F7575] mt-0.5">{msg.fileSize}</p>
                               </div>
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                className="w-8 h-8 rounded-full hover:bg-white"
+                                className="w-8 h-8 rounded-full hover:bg-[#FDF2F2]"
                                 onClick={() => handleDownload(msg.fileName!)}
                               >
-                                <Download size={16} className="text-slate-sub" />
+                                <Download size={16} className="text-[#A43073]" />
                               </Button>
                             </div>
-                            <p className="mt-2 text-sm text-slate-body">{msg.text}</p>
-                            <p className="mt-1 text-[9px] text-slate-muted">{msg.time}</p>
+                            <p className="mt-3 text-sm text-[#4D4545] leading-relaxed">{msg.text}</p>
+                            <p className="mt-1 text-[10px] text-[#7F7575]">{msg.time}</p>
                           </div>
                         ) : (
                           <div
-                            className="px-5 py-3"
+                            className={`px-5 py-3 shadow-sm ${
+                              isMe
+                                ? "bg-gradient-to-br from-[#A43073] to-[#7C1F56] text-white"
+                                : "bg-white border border-[#F0EDED] text-[#4D4545]"
+                            }`}
                             style={{
-                              backgroundColor: isMe ? (isPink ? "#A43073" : "#545F73") : "#F6F3F3",
-                              borderRadius: isMe ? "32px 32px 0px 32px" : "32px 32px 32px 0px",
+                              borderRadius: isMe ? "28px 28px 6px 28px" : "28px 28px 28px 6px",
                             }}
                           >
-                            <p className={`text-sm leading-[22px] ${isMe ? "text-white" : "text-slate-body"}`}>{msg.text}</p>
-                            <p className={`mt-1 text-[9px] ${isMe ? (isPink ? "text-rose-100" : "text-[#BCC7DE]") : "text-slate-muted"}`}>{msg.time}</p>
+                            <p className="text-sm leading-[22px]">{msg.text}</p>
+                            <p className={`mt-1 text-[10px] ${isMe ? "text-rose-100/80" : "text-[#7F7575]"}`}>{msg.time}</p>
                           </div>
                         )}
                       </div>
@@ -280,12 +284,14 @@ const Messaging = () => {
             </ScrollArea>
 
             {/* Input */}
-            <div className="px-8 py-5">
-              <div className="flex items-center gap-3 px-5 py-2 bg-surface-secondary rounded-full">
+            <div className="px-8 py-5 bg-white border-t border-[#F0EDED]">
+              <div className="flex items-center gap-3 px-5 py-2 bg-[#F6F3F3] rounded-full border border-[#F0EDED]">
                 <Button
                   variant="ghost"
                   size="icon"
-                  className={`w-8 h-8 rounded-full ${recording ? "bg-rose-500 text-white" : "hover:bg-white text-slate-muted"}`}
+                  className={`w-9 h-9 rounded-full ${
+                    recording ? "bg-[#A43073] text-white hover:bg-[#A43073]/90" : "hover:bg-white text-[#A43073]"
+                  }`}
                   onClick={() => { setRecording(!recording); if (!recording) setTimeout(() => setRecording(false), 3000); }}
                 >
                   <Mic size={18} />
@@ -295,19 +301,19 @@ const Messaging = () => {
                   value={messageInput}
                   onChange={(e) => setMessageInput(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="flex-1 bg-transparent border-0 text-sm text-slate-body placeholder:text-slate-placeholder focus-visible:ring-0 h-9"
+                  className="flex-1 bg-transparent border-0 text-sm text-[#545F73] placeholder:text-[#7F7575] focus-visible:ring-0 h-9"
                 />
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="w-8 h-8 rounded-full hover:bg-white"
+                  className="w-9 h-9 rounded-full hover:bg-white text-[#A43073]"
                   onClick={() => setMessageInput((prev) => prev + " 😊")}
                 >
-                  <Smile size={18} className="text-slate-muted" />
+                  <Smile size={18} />
                 </Button>
                 <Button
                   size="icon"
-                  className="w-10 h-10 rounded-full bg-secondary hover:bg-secondary/90"
+                  className="w-10 h-10 rounded-full bg-[#A43073] hover:bg-[#A43073]/90 shadow-md"
                   onClick={sendMessage}
                 >
                   <Send size={16} className="text-white" />

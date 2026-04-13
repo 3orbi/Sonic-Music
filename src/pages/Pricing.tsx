@@ -1,199 +1,250 @@
 import { useState } from "react";
-import Navbar from "../components/Navbar";
-import MiniPlayer from "../components/MiniPlayer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Check, Headphones, Users, Loader2 } from "lucide-react";
+import { Check, Headphones, Users, Loader2, Star, Zap, Crown } from "lucide-react";
 import { stripePromise } from "@/lib/stripe";
 
 const plans = [
   {
-    name: "Free",
+    name: "Gratuit",
     priceId: null,
-    price: "$0",
-    period: "/forever",
-    bg: "bg-surface-secondary",
-    border: false,
+    price: "0€",
+    period: "/pour toujours",
+    highlighted: false,
     popular: false,
-    filled: false,
-    buttonLabel: "Start Listening",
+    icon: Zap,
+    buttonLabel: "Commencer",
     features: [
-      { text: "Standard Audio Quality", active: true },
-      { text: "Ad-supported Playback", active: true },
-      { text: "Offline Downloads", active: false },
+      { text: "Qualité audio standard", active: true },
+      { text: "Écoute avec publicités", active: true },
+      { text: "Accès catalogue limité", active: true },
+      { text: "Téléchargements hors-ligne", active: false },
+      { text: "Contenu exclusif artistes", active: false },
     ],
   },
   {
     name: "Standard",
     priceId: "price_standard_placeholder",
-    price: "$9.99",
-    period: "/month",
-    bg: "bg-card",
-    border: true,
+    price: "9,99€",
+    period: "/mois",
+    highlighted: true,
     popular: true,
-    filled: true,
-    buttonLabel: "Choose Plan",
+    icon: Star,
+    buttonLabel: "Choisir ce plan",
     features: [
-      { text: "High-Fidelity Audio (320kbps)", active: true },
-      { text: "Ad-Free Experience", active: true },
-      { text: "Unlimited Offline Downloads", active: true },
-      { text: "Exclusive Vault Releases", active: true },
+      { text: "Audio haute fidélité (320kbps)", active: true },
+      { text: "Expérience sans publicité", active: true },
+      { text: "Téléchargements illimités", active: true },
+      { text: "Sorties exclusives du Vault", active: true },
+      { text: "Abonnement artistes illimité", active: true },
     ],
   },
   {
     name: "Premium",
     priceId: "price_premium_placeholder",
-    price: "$19.99",
-    period: "/month",
-    bg: "bg-surface-secondary",
-    border: false,
+    price: "19,99€",
+    period: "/mois",
+    highlighted: false,
     popular: false,
-    filled: false,
-    buttonLabel: "Choose Plan",
+    icon: Crown,
+    buttonLabel: "Choisir ce plan",
     features: [
-      { text: "Lossless Spatial Audio", active: true },
-      { text: "Master Quality Authenticated", active: true },
-      { text: "Up to 6 Family Members", active: true },
-      { text: "Early Ticket Access", active: true },
+      { text: "Audio spatial sans perte", active: true },
+      { text: "Qualité Master authentifiée", active: true },
+      { text: "Jusqu'à 6 membres famille", active: true },
+      { text: "Accès prioritaire billetterie", active: true },
+      { text: "Merchandising en avant-première", active: true },
     ],
   },
 ];
 
 const Pricing = () => {
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+  const [hoveredPlan, setHoveredPlan] = useState<string | null>(null);
 
   const handleCheckout = async (priceId: string | null, planName: string) => {
-    if (!priceId) return; // Free plan
+    if (!priceId) return;
     if (!stripePromise) {
-      alert("Stripe is not configured yet. Add VITE_STRIPE_PUBLISHABLE_KEY to your .env file.");
+      alert("Stripe n'est pas encore configuré. Ajoutez VITE_STRIPE_PUBLISHABLE_KEY dans votre fichier .env.");
       return;
     }
     setLoadingPlan(planName);
     try {
-      const stripe = await stripePromise;
-      // In production, you'd call your backend to create a Checkout Session
-      // For now, we redirect to a Stripe payment link placeholder
-      alert(`Stripe Checkout would open for plan: ${planName} (${priceId}). Configure your Stripe price IDs and backend to enable real payments.`);
+      await stripePromise;
+      alert(`Le paiement Stripe s'ouvrirait pour le plan : ${planName} (${priceId}).`);
     } catch (err) {
-      console.error("Stripe error:", err);
+      console.error("Erreur Stripe:", err);
     } finally {
       setLoadingPlan(null);
     }
   };
 
   return (
-    <div className="bg-background min-h-screen pb-20">
-      <Navbar />
-
+    <div className="bg-[#FCF9F9] min-h-screen pb-20">
       {/* Header */}
-      <div className="pt-32 pb-16 text-center max-w-[800px] mx-auto px-8">
-        <Badge className="bg-transparent text-rose-500 hover:bg-transparent px-0 font-black text-[10px] tracking-[2px] uppercase border-0">
-          MEMBERSHIP
+      <div className="pt-32 pb-16 text-center max-w-[800px] mx-auto px-4 md:px-8">
+        <Badge className="bg-[#FDF2F2] text-[#A43073] hover:bg-[#FDF2F2] px-3 py-1 font-black text-[10px] tracking-[2px] uppercase border-0 rounded-full">
+          ABONNEMENT
         </Badge>
-        <h1 className="mt-3 font-extrabold text-[72px] leading-[72px] text-slate-heading" style={{ letterSpacing: -3.6 }}>
-          Invest in Sound.
+        <h1 className="mt-4 font-black text-[48px] md:text-[72px] leading-[1] text-[#545F73]" style={{ letterSpacing: -3.6 }}>
+          Investissez dans le son.
         </h1>
-        <p className="mt-6 text-lg text-slate-body leading-7">
-          Choose the plan that fits your listening style. Upgrade anytime to unlock the full vault experience.
+        <p className="mt-6 text-lg text-[#4D4545] leading-7">
+          Choisissez le plan qui correspond à votre style d'écoute. Passez à un plan supérieur à tout moment.
         </p>
       </div>
 
       {/* Pricing Cards */}
-      <div className="max-w-[1080px] mx-auto px-8 flex gap-6">
-        {plans.map((plan) => (
-          <Card
-            key={plan.name}
-            className={`flex-1 relative rounded-4xl border-0 shadow-none ${plan.bg} ${
-              plan.border ? "ring-2 ring-rose-500 shadow-[0_8px_40px_rgba(164,48,115,0.1)]" : ""
-            }`}
-          >
-            {plan.popular && (
-              <Badge className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-rose-500 hover:bg-rose-500 text-white font-bold text-[10px] tracking-[2px] uppercase border-0 px-5 py-1.5">
-                MOST POPULAR
-              </Badge>
-            )}
-            <CardHeader className="p-8 pb-0">
-              <CardTitle className="text-2xl font-bold text-slate-sub">{plan.name}</CardTitle>
-              <div className="flex items-baseline gap-1 mt-4">
-                <span className="text-5xl font-black text-slate-heading" style={{ letterSpacing: -2 }}>
-                  {plan.price}
-                </span>
-                <span className="text-base text-slate-muted">{plan.period}</span>
-              </div>
-            </CardHeader>
-            <CardContent className="p-8 flex flex-col flex-1">
-              <div className="flex flex-col gap-4 mb-8 flex-1">
-                {plan.features.map((feature) => (
-                  <div key={feature.text} className="flex items-center gap-3">
-                    <Check
-                      size={16}
-                      className={plan.border ? "text-rose-500" : "text-slate-body"}
-                      style={{ opacity: feature.active ? 1 : 0.4 }}
-                    />
-                    <span
-                      className={`text-sm ${
-                        plan.border ? "text-slate-heading font-medium" : "text-slate-body"
-                      } ${!feature.active ? "opacity-40 line-through" : ""}`}
-                    >
-                      {feature.text}
-                    </span>
+      <div className="max-w-[1120px] mx-auto px-4 md:px-8 flex gap-6 flex-col md:flex-row items-stretch">
+        {plans.map((plan) => {
+          const Icon = plan.icon;
+          const isHovered = hoveredPlan === plan.name;
+          return (
+            <div
+              key={plan.name}
+              onMouseEnter={() => setHoveredPlan(plan.name)}
+              onMouseLeave={() => setHoveredPlan(null)}
+              className={`flex-1 relative rounded-[32px] border overflow-hidden transition-all duration-500 flex flex-col ${
+                plan.highlighted
+                  ? "bg-gradient-to-br from-[#A43073] via-[#8C2660] to-[#6B1A48] border-[#A43073]/50 shadow-[0_20px_80px_rgba(164,48,115,0.35)] scale-[1.03] z-10"
+                  : `bg-white border-[#F0EDED] shadow-sm ${isHovered ? "shadow-2xl -translate-y-2" : "hover:shadow-xl hover:-translate-y-1"}`
+              }`}
+            >
+              {plan.popular && (
+                <div className="absolute -top-0.5 left-1/2 -translate-x-1/2">
+                  <div className="bg-gradient-to-r from-amber-400 to-amber-500 text-white font-bold text-[10px] tracking-[2px] uppercase px-6 py-1.5 rounded-b-xl shadow-lg">
+                    LE PLUS POPULAIRE
                   </div>
-                ))}
+                </div>
+              )}
+
+              {/* Icon + Plan name */}
+              <div className="p-8 pb-0">
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-5 ${
+                  plan.highlighted
+                    ? "bg-white/15 backdrop-blur-sm"
+                    : "bg-[#FDF2F2]"
+                }`}>
+                  <Icon size={22} className={plan.highlighted ? "text-white" : "text-[#A43073]"} />
+                </div>
+                <h3 className={`text-xl font-bold ${plan.highlighted ? "text-white" : "text-[#545F73]"}`}>
+                  {plan.name}
+                </h3>
+                <div className="flex items-baseline gap-1 mt-3">
+                  <span
+                    className={`text-5xl font-black ${plan.highlighted ? "text-white" : "text-[#545F73]"}`}
+                    style={{ letterSpacing: -2 }}
+                  >
+                    {plan.price}
+                  </span>
+                  <span className={`text-sm ${plan.highlighted ? "text-white/60" : "text-[#7F7575]"}`}>
+                    {plan.period}
+                  </span>
+                </div>
               </div>
 
-              <Button
-                variant={plan.filled ? "default" : "outline"}
-                onClick={() => handleCheckout(plan.priceId, plan.name)}
-                disabled={loadingPlan === plan.name}
-                className={`w-full rounded-full py-6 text-sm font-semibold transition-all hover:scale-[1.03] ${
-                  plan.filled
-                    ? "bg-secondary hover:bg-secondary/90 text-white shadow-lg"
-                    : "text-slate-sub hover:bg-rose-50"
-                }`}
-              >
-                {loadingPlan === plan.name ? <Loader2 size={16} className="animate-spin" /> : plan.buttonLabel}
-              </Button>
-            </CardContent>
-          </Card>
+              {/* Features */}
+              <div className="p-8 flex flex-col flex-1">
+                <div className={`h-px mb-6 ${plan.highlighted ? "bg-white/15" : "bg-[#F0EDED]"}`} />
+
+                <div className="flex flex-col gap-4 mb-8 flex-1">
+                  {plan.features.map((feature) => (
+                    <div key={feature.text} className="flex items-center gap-3">
+                      <div
+                        className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 transition-colors ${
+                          plan.highlighted
+                            ? feature.active
+                              ? "bg-white text-[#A43073]"
+                              : "bg-white/10 text-white/30"
+                            : feature.active
+                              ? "bg-[#FDF2F2] text-[#A43073]"
+                              : "bg-[#F6F3F3] text-[#7F7575]/40"
+                        }`}
+                      >
+                        <Check size={12} strokeWidth={3} />
+                      </div>
+                      <span
+                        className={`text-sm ${
+                          plan.highlighted
+                            ? feature.active
+                              ? "text-white font-medium"
+                              : "text-white/30 line-through"
+                            : feature.active
+                              ? "text-[#4D4545] font-medium"
+                              : "text-[#7F7575]/50 line-through"
+                        }`}
+                      >
+                        {feature.text}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <Button
+                  onClick={() => handleCheckout(plan.priceId, plan.name)}
+                  disabled={loadingPlan === plan.name}
+                  className={`w-full rounded-full py-6 text-sm font-bold uppercase tracking-wider transition-all duration-300 hover:scale-[1.03] active:scale-[0.97] ${
+                    plan.highlighted
+                      ? "bg-white hover:bg-rose-50 text-[#A43073] shadow-[0_8px_30px_rgba(255,255,255,0.2)]"
+                      : "bg-[#545F73] hover:bg-[#3D4555] text-white shadow-md hover:shadow-lg"
+                  }`}
+                >
+                  {loadingPlan === plan.name ? <Loader2 size={16} className="animate-spin" /> : plan.buttonLabel}
+                </Button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Trust strip */}
+      <div className="max-w-[800px] mx-auto px-4 mt-12 flex flex-wrap justify-center gap-x-8 gap-y-3">
+        {["Annulation à tout moment", "Sans engagement", "Paiement sécurisé", "Garantie satisfait"].map((text) => (
+          <div key={text} className="flex items-center gap-2 text-xs text-[#7F7575]">
+            <Check size={14} className="text-[#A43073]" />
+            <span>{text}</span>
+          </div>
         ))}
       </div>
 
       {/* Beyond Section */}
-      <div className="max-w-[1080px] mx-auto px-8 py-24">
-        <div className="flex gap-12 items-center">
-          <div className="flex-1 h-[400px] relative overflow-hidden rounded-4xl">
+      <div className="max-w-[1080px] mx-auto px-4 md:px-8 py-24">
+        <div className="flex gap-12 items-center flex-col md:flex-row">
+          <div className="flex-1 w-full h-[400px] relative overflow-hidden rounded-[32px]">
             <div
               className="absolute inset-0 bg-cover bg-center"
               style={{ backgroundImage: "url(https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=600&h=400&fit=crop)" }}
             />
-            <div className="absolute inset-0 bg-gradient-to-br from-rose-500/10 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[#A43073]/30 via-transparent to-[#FDF2F2]/20" />
           </div>
 
           <div className="flex-1">
-            <h2 className="font-extrabold text-[30px] text-slate-heading" style={{ letterSpacing: -0.9 }}>
-              Beyond just a stream, it's an archive.
+            <Badge className="bg-[#FDF2F2] text-[#A43073] hover:bg-[#FDF2F2] px-3 py-1 font-black text-[10px] tracking-[2px] uppercase border-0 rounded-full mb-4">
+              POURQUOI NOUS CHOISIR
+            </Badge>
+            <h2 className="font-black text-[30px] text-[#545F73]" style={{ letterSpacing: -0.9 }}>
+              Bien plus qu'un stream, c'est une archive.
             </h2>
             <div className="flex flex-col gap-8 mt-8">
               <div className="flex gap-4 items-start">
-                <div className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-rose-50">
-                  <Headphones size={20} className="text-rose-500" />
+                <div className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-[#FDF2F2]">
+                  <Headphones size={20} className="text-[#A43073]" />
                 </div>
                 <div>
-                  <h4 className="text-base font-bold text-slate-heading">Lossless Precision</h4>
-                  <p className="mt-1 text-sm text-slate-body leading-[23px]">
-                    Experience every note as the artist intended, with studio-quality lossless audio streaming.
+                  <h4 className="text-base font-bold text-[#545F73]">Précision sans perte</h4>
+                  <p className="mt-1 text-sm text-[#4D4545] leading-[23px]">
+                    Vivez chaque note telle que l'artiste l'a voulue, avec un streaming audio sans perte en qualité studio.
                   </p>
                 </div>
               </div>
               <div className="flex gap-4 items-start">
-                <div className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-rose-50">
-                  <Users size={20} className="text-rose-500" />
+                <div className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-[#FDF2F2]">
+                  <Users size={20} className="text-[#A43073]" />
                 </div>
                 <div>
-                  <h4 className="text-base font-bold text-slate-heading">Human Curation</h4>
-                  <p className="mt-1 text-sm text-slate-body leading-[23px]">
-                    No algorithms. Real curators handpick every playlist and recommendation just for you.
+                  <h4 className="text-base font-bold text-[#545F73]">Curation humaine</h4>
+                  <p className="mt-1 text-sm text-[#4D4545] leading-[23px]">
+                    Pas d'algorithmes. De vrais curateurs sélectionnent chaque playlist et recommandation rien que pour vous.
                   </p>
                 </div>
               </div>
@@ -202,11 +253,9 @@ const Pricing = () => {
         </div>
       </div>
 
-      <footer className="py-12 text-center border-t">
-        <p className="text-xs text-slate-muted">© 2026 Sonic Atelier. All rights reserved.</p>
+      <footer className="py-12 text-center border-t border-[#F0EDED]">
+        <p className="text-xs text-[#7F7575] font-medium">© 2026 Hira Sonic Atelier. Tous droits réservés.</p>
       </footer>
-
-      <MiniPlayer />
     </div>
   );
 };

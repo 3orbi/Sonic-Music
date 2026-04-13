@@ -1,6 +1,30 @@
 import { createContext, useContext, useState, useRef, useCallback, useEffect, ReactNode } from "react";
 import type { Track } from "@/data/musicData";
 
+// Cache of resolved iTunes preview URLs so we don't re-fetch
+const previewCache = new Map<string, string>();
+
+const fetchItunesPreview = async (track: Track): Promise<string> => {
+  const key = `${track.artistName} ${track.title}`;
+  if (previewCache.has(key)) return previewCache.get(key)!;
+  try {
+    const res = await fetch(
+      `https://itunes.apple.com/search?term=${encodeURIComponent(key)}&entity=song&limit=3`
+    );
+    const data = await res.json();
+    const match = data.results?.find(
+      (r: any) => r.previewUrl && r.artistName?.toLowerCase().includes(track.artistName.toLowerCase().split(" ")[0])
+    );
+    const url = match?.previewUrl || track.audioUrl;
+    previewCache.set(key, url);
+    return url;
+  } catch {
+    return track.audioUrl;
+  }
+};
+
+const isPlaceholderAudio = (url: string) => !url || url.includes("soundhelix");
+
 interface PlayerContextType {
   // State
   currentTrack: Track | null;
@@ -77,6 +101,19 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
     };
   }, []);
 
+  const resolveAndPlay = useCallback(async (track: Track) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    let url = track.audioUrl;
+    if (isPlaceholderAudio(url)) {
+      url = await fetchItunesPreview(track);
+      track.audioUrl = url;
+    }
+    audio.src = url;
+    audio.play().catch(() => {});
+    setIsPlaying(true);
+  }, []);
+
   const handleTrackEnd = useCallback(() => {
     if (repeat === "one") {
       if (audioRef.current) {
@@ -91,27 +128,19 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
       if (nextIdx < queue.length) {
         const nextTrack = queue[nextIdx];
         setCurrentTrack(nextTrack);
-        if (audioRef.current) {
-          audioRef.current.src = nextTrack.audioUrl;
-          audioRef.current.play();
-          setIsPlaying(true);
-        }
+        resolveAndPlay(nextTrack);
         return nextIdx;
       } else if (repeat === "all" && queue.length > 0) {
         const firstTrack = queue[0];
         setCurrentTrack(firstTrack);
-        if (audioRef.current) {
-          audioRef.current.src = firstTrack.audioUrl;
-          audioRef.current.play();
-          setIsPlaying(true);
-        }
+        resolveAndPlay(firstTrack);
         return 0;
       } else {
         setIsPlaying(false);
         return prev;
       }
     });
-  }, [repeat, queue]);
+  }, [repeat, queue, resolveAndPlay]);
 
   // Re-attach ended handler when repeat/queue changes
   useEffect(() => {
@@ -123,7 +152,7 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
     return () => audio.removeEventListener("ended", onEnded);
   }, [handleTrackEnd]);
 
-  const playTrack = useCallback((track: Track, trackList?: Track[]) => {
+  const playTrack = useCallback(async (track: Track, trackList?: Track[]) => {
     const audio = audioRef.current;
     if (!audio) return;
 
@@ -134,7 +163,15 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
     }
 
     setCurrentTrack(track);
-    audio.src = track.audioUrl;
+
+    // Resolve real iTunes preview if current URL is a placeholder
+    let url = track.audioUrl;
+    if (isPlaceholderAudio(url)) {
+      url = await fetchItunesPreview(track);
+      track.audioUrl = url; // cache on the track object too
+    }
+
+    audio.src = url;
     audio.play().catch(() => {});
     setIsPlaying(true);
   }, []);
@@ -165,18 +202,13 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
     const track = queue[nextIdx];
     setQueueIndex(nextIdx);
     setCurrentTrack(track);
-    if (audioRef.current) {
-      audioRef.current.src = track.audioUrl;
-      audioRef.current.play().catch(() => {});
-      setIsPlaying(true);
-    }
-  }, [queue, queueIndex, shuffle]);
+    resolveAndPlay(track);
+  }, [queue, queueIndex, shuffle, resolveAndPlay]);
 
   const prevTrack = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    // If more than 3 seconds in, restart current track
     if (audio.currentTime > 3) {
       audio.currentTime = 0;
       return;
@@ -187,10 +219,8 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
     const track = queue[prevIdx];
     setQueueIndex(prevIdx);
     setCurrentTrack(track);
-    audio.src = track.audioUrl;
-    audio.play().catch(() => {});
-    setIsPlaying(true);
-  }, [queue, queueIndex]);
+    resolveAndPlay(track);
+  }, [queue, queueIndex, resolveAndPlay]);
 
   const seekTo = useCallback((percent: number) => {
     const audio = audioRef.current;
